@@ -2,7 +2,7 @@ name: Test, Build, and Deploy to GitHub Pages
 
 on:
   push:
-    branches: ['main']
+    branches: ['main', 'feat/vocal-lab']
   workflow_dispatch:
 
 permissions:
