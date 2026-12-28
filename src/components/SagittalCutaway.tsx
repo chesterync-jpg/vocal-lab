@@ -6,8 +6,8 @@ interface SagittalCutawayProps {
 
 export function SagittalCutaway({ frame }: SagittalCutawayProps) {
   const active = Boolean(frame?.isVoiced);
-  const ipaX = active && frame?.ipaX !== null ? clamp(safeNum(frame.ipaX, 0.52), 0.08, 0.92) : 0.52;
-  const ipaY = active && frame?.ipaY !== null ? clamp(safeNum(frame.ipaY, 0.5), 0.08, 0.92) : 0.5;
+  const ipaX = active && frame?.ipaX != null ? clamp(safeNum(frame?.ipaX, 0.52), 0.08, 0.92) : 0.52;
+  const ipaY = active && frame?.ipaY != null ? clamp(safeNum(frame?.ipaY, 0.5), 0.08, 0.92) : 0.5;
   const rColor = active ? clamp(safeNum(frame?.rColorStrength, 0), 0, 1) : 0;
   const ringRatio = active ? clamp(safeNum(frame?.ringScore, 0) / 100, 0, 1) : 0;
   const dfDelta = active ? clamp(safeNum(frame?.dfDelta, 0), -120, 120) : 0;
