@@ -1,0 +1,191 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --bg-studio: #141618;
+  --bg-panel: #1d2024;
+  --bg-elevated: #25292e;
+  --border-subtle: rgba(243, 239, 234, 0.09);
+  --border-strong: rgba(243, 239, 234, 0.18);
+  --text-primary: #f3efea;
+  --text-secondary: #a8a29a;
+  --text-muted: #76716a;
+  --accent-sage: #5ec29a;
+  --accent-sage-dim: rgba(94, 194, 154, 0.18);
+  --accent-amber: #f2b45b;
+  --accent-amber-dim: rgba(242, 180, 91, 0.18);
+  --accent-coral: #e8715f;
+  --accent-coral-dim: rgba(232, 113, 95, 0.2);
+  --accent-ghost: #7fa7b8;
+  --accent-ghost-dim: rgba(127, 167, 184, 0.22);
+}
+
+html,
+body,
+#root {
+  height: 100dvh;
+  max-height: 100dvh;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--bg-studio);
+  color: var(--text-primary);
+  font-family:
+    'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.studio-shell {
+  height: 100dvh;
+  padding-top: max(env(safe-area-inset-top), 0.375rem);
+  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+  padding-left: max(env(safe-area-inset-left), 0.5rem);
+  padding-right: max(env(safe-area-inset-right), 0.5rem);
+}
+
+.studio-panel {
+  background: linear-gradient(180deg, #1f2226 0%, #1a1d21 100%);
+  border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-num {
+  font-family:
+    ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Native accessible range scrubber with 44px mobile hit target */
+input[type='range'].studio-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+
+input[type='range'].studio-scrubber:focus-visible {
+  outline: 2px solid var(--accent-sage);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+input[type='range'].studio-scrubber::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--accent-sage) 0%,
+    var(--accent-sage) var(--scrub-pct, 0%),
+    rgba(243, 239, 234, 0.14) var(--scrub-pct, 0%),
+    rgba(243, 239, 234, 0.14) 100%
+  );
+}
+
+input[type='range'].studio-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--text-primary);
+  border: 3px solid var(--accent-sage);
+  margin-top: -8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+input[type='range'].studio-scrubber::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(243, 239, 234, 0.14);
+}
+
+input[type='range'].studio-scrubber::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent-sage);
+}
+
+input[type='range'].studio-scrubber::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--text-primary);
+  border: 3px solid var(--accent-sage);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* Native dialog styling */
+dialog.studio-dialog {
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 1.25rem;
+  background: #1b1e22;
+  color: var(--text-primary);
+  max-width: min(520px, calc(100vw - 1rem));
+  max-height: calc(100dvh - 1.5rem);
+  width: calc(100vw - 1rem);
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+
+dialog.studio-dialog::backdrop {
+  background: rgba(10, 12, 14, 0.78);
+  backdrop-filter: blur(6px);
+}
+
+dialog.studio-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes pulse-ring {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.1);
+  }
+}
+
+.ipa-target-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse-ring 2.6s ease-in-out infinite;
+}
+
+@keyframes rec-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(232, 113, 95, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(232, 113, 95, 0);
+  }
+}
+
+.rec-active-ring {
+  animation: rec-pulse 1.5s ease-out infinite;
+}
