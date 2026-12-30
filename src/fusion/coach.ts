@@ -95,7 +95,7 @@ export function evaluateCoachingCue(
     return {
       severity: 'neutral',
       title: 'Near baseline depth',
-      detail: 'Drop gently into an easy yawn sensation to lower formant dispersion.',
+      detail: 'Drop gently into an easy yawn sensation to open and deepen throat space.',
       badge: 'Baseline',
       riskLevel: 'low',
     };

@@ -1,4 +1,5 @@
-import { Maximize2, Minimize2 } from 'lucide-react';
+import { HelpCircle, Maximize2, Minimize2 } from 'lucide-react';
+import type { HelpTopicId } from '../data/glossary';
 import { clamp, safeNum, type VideoMetrics } from '../types/vocal';
 
 interface VideoPipOverlayProps {
@@ -8,6 +9,7 @@ interface VideoPipOverlayProps {
   isReplaying: boolean;
   expanded: boolean;
   onToggleExpand: () => void;
+  onExplain: (topic: HelpTopicId) => void;
 }
 
 export function VideoPipOverlay({
@@ -17,6 +19,7 @@ export function VideoPipOverlay({
   isReplaying,
   expanded,
   onToggleExpand,
+  onExplain,
 }: VideoPipOverlayProps) {
   const pitchDelta = safeNum(metrics?.headPitchDeltaDeg, 0);
   const chinUp = pitchDelta > 8;
@@ -95,39 +98,63 @@ export function VideoPipOverlay({
         )}
       </button>
 
-      {/* Pitch readout chip */}
-      <span
-        className={`font-mono-num absolute left-1.5 top-1.5 rounded-md px-1.5 py-0.5 text-[9px] font-semibold backdrop-blur-sm ${
+      {/* Pitch readout chip (tappable) */}
+      <button
+        type="button"
+        onClick={() => onExplain('chin-angle')}
+        aria-label="Explain chin angle"
+        className={`font-mono-num absolute left-1.5 top-1.5 flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[9px] font-semibold backdrop-blur-sm ${
           chinUp
             ? 'bg-[#f2b45b]/85 text-[#141618]'
-            : 'bg-[#141618]/70 text-[#f3efea]'
+            : 'bg-[#141618]/75 text-[#f3efea] hover:bg-[#141618]'
         }`}
       >
-        {pitchDelta >= 0 ? '+' : ''}
-        {Math.round(pitchDelta)}°
-      </span>
+        <span>
+          {expanded ? 'Chin ' : ''}
+          {pitchDelta >= 0 ? '+' : ''}
+          {Math.round(pitchDelta)}°
+        </span>
+        {expanded && <HelpCircle className="h-2.5 w-2.5 opacity-65" />}
+      </button>
 
-      {/* Distance warning banner */}
-      {distanceWarn !== 'ok' && (
+      {/* Distance warning banner or face-framing hint */}
+      {distanceWarn !== 'ok' ? (
         <div
           role="alert"
           className="absolute inset-x-1 top-8 rounded-md bg-[#e8715f]/90 px-1.5 py-0.5 text-center text-[9px] font-bold leading-tight text-[#141618]"
         >
           {distanceWarn === 'too_close' ? 'Too close to mic' : 'Too far from mic'}
         </div>
+      ) : (
+        metrics !== null &&
+        !metrics.faceDetected &&
+        !isReplaying && (
+          <div className="pointer-events-none absolute inset-x-1 top-8 rounded-md bg-[#141618]/80 px-1.5 py-0.5 text-center text-[9px] font-medium leading-tight text-[#f2b45b]">
+            Center face &amp; jaw
+          </div>
+        )
       )}
 
-      {/* Mini lip & jaw bars */}
-      <div className="pointer-events-none absolute inset-x-1.5 bottom-1.5 space-y-0.5 rounded-lg bg-[#141618]/75 p-1 backdrop-blur-sm">
+      {/* Tappable lip & jaw bars */}
+      <button
+        type="button"
+        onClick={() => onExplain('lip-check')}
+        aria-label="Explain Jaw, Pucker, and Spread bars"
+        className="absolute inset-x-1.5 bottom-1.5 space-y-0.5 rounded-lg bg-[#141618]/80 p-1 text-left backdrop-blur-sm transition-colors hover:bg-[#141618]/95"
+      >
         {[
           { label: 'Jaw', pct: jawPct, color: '#5ec29a' },
-          { label: 'Puk', pct: puckerPct, color: puckerPct > 30 ? '#f2b45b' : '#7fa7b8' },
+          {
+            label: 'Pucker',
+            pct: puckerPct,
+            color: puckerPct > 30 ? '#f2b45b' : '#7fa7b8',
+          },
           ...(expanded
-            ? [{ label: 'Spr', pct: stretchPct, color: '#f3efea' }]
+            ? [{ label: 'Spread', pct: stretchPct, color: '#f3efea' }]
             : []),
         ].map((bar) => (
           <div key={bar.label} className="flex items-center gap-1">
-            <span className="w-6 text-[8px] font-semibold uppercase text-[#a8a29a]">
+            <span className="w-10 shrink-0 text-[8px] font-semibold uppercase tracking-tight text-[#d6d0c7]">
               {bar.label}
             </span>
             <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/15">
@@ -138,7 +165,7 @@ export function VideoPipOverlay({
             </div>
           </div>
         ))}
-      </div>
+      </button>
     </div>
   );
 }

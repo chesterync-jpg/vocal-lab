@@ -1,5 +1,6 @@
-import { AlertTriangle, CheckCircle2, Info } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, HelpCircle, Info } from 'lucide-react';
 import { hzToNoteLabel } from '../audio/vowelMap';
+import type { HelpTopicId } from '../data/glossary';
 import {
   clamp,
   safeNum,
@@ -12,9 +13,15 @@ interface TelemetryStripProps {
   mode: TrainingMode;
   frame: FrameMetrics | null;
   cue: CoachingCue;
+  onExplain: (topic: HelpTopicId) => void;
 }
 
-export function TelemetryStrip({ mode, frame, cue }: TelemetryStripProps) {
+export function TelemetryStrip({
+  mode,
+  frame,
+  cue,
+  onExplain,
+}: TelemetryStripProps) {
   const voiced = Boolean(frame?.isVoiced);
   const dfDelta = safeNum(frame?.dfDelta, 0);
   const df = frame?.df ?? null;
@@ -42,18 +49,26 @@ export function TelemetryStrip({ mode, frame, cue }: TelemetryStripProps) {
         ? 'border-[#f2b45b]/45 bg-[#f2b45b]/12 text-[#f2b45b]'
         : 'border-white/10 bg-[#1d2024] text-[#a8a29a]';
 
+  const cardBtnCls =
+    'studio-panel flex flex-col justify-between rounded-xl px-2 py-1.5 text-left transition active:scale-[0.98] hover:border-white/20';
+
   return (
     <section className="shrink-0 space-y-1.5" aria-label="Live telemetry gauges">
       <div className="grid grid-cols-3 gap-1.5">
         {mode === 'deep' && (
           <>
-            <div className="studio-panel rounded-xl px-2 py-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[9px] font-semibold uppercase tracking-wide text-[#a8a29a]">
-                  Larynx ΔDf
+            <button
+              type="button"
+              onClick={() => onExplain('throat-depth')}
+              className={cardBtnCls}
+            >
+              <div className="flex w-full items-center justify-between gap-1">
+                <span className="flex min-w-0 items-center gap-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#a8a29a]">
+                  <span className="truncate">Throat Depth</span>
+                  <HelpCircle className="h-2.5 w-2.5 shrink-0 opacity-55" />
                 </span>
                 <span
-                  className={`font-mono-num text-[11px] font-semibold ${
+                  className={`font-mono-num shrink-0 text-[11px] font-semibold ${
                     voiced && dfDelta <= -18
                       ? 'text-[#5ec29a]'
                       : voiced && dfDelta >= 38
@@ -66,7 +81,7 @@ export function TelemetryStrip({ mode, frame, cue }: TelemetryStripProps) {
                     : '—'}
                 </span>
               </div>
-              <div className="relative mt-1.5 h-2 rounded-full bg-white/10">
+              <div className="relative mt-1.5 h-2 w-full rounded-full bg-white/10">
                 <div className="absolute left-1/2 top-0 h-full w-px bg-white/30" />
                 <div
                   className="absolute top-1/2 h-3 w-2 -translate-x-1/2 -translate-y-1/2 rounded-sm transition-[left] duration-75"
@@ -81,23 +96,28 @@ export function TelemetryStrip({ mode, frame, cue }: TelemetryStripProps) {
                   }}
                 />
               </div>
-              <div className="mt-1 flex justify-between text-[8px] text-[#76716a]">
+              <div className="mt-1 flex w-full justify-between text-[8px] text-[#76716a]">
                 <span>Deep</span>
                 <span>Base</span>
                 <span>High</span>
               </div>
-            </div>
+            </button>
 
-            <div className="studio-panel rounded-xl px-2 py-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[9px] font-semibold uppercase tracking-wide text-[#a8a29a]">
-                  Formants
+            <button
+              type="button"
+              onClick={() => onExplain('formants')}
+              className={cardBtnCls}
+            >
+              <div className="flex w-full items-center justify-between gap-1">
+                <span className="flex min-w-0 items-center gap-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#a8a29a]">
+                  <span className="truncate">Vowel Shape</span>
+                  <HelpCircle className="h-2.5 w-2.5 shrink-0 opacity-55" />
                 </span>
-                <span className="font-mono-num text-[11px] font-semibold text-[#5ec29a]">
+                <span className="font-mono-num shrink-0 text-[11px] font-semibold text-[#5ec29a]">
                   {voiced && frame?.nearestVowel ? `/${frame.nearestVowel}/` : '—'}
                 </span>
               </div>
-              <div className="font-mono-num mt-1 space-y-0.5 text-[9.5px] leading-tight text-[#f3efea]">
+              <div className="font-mono-num mt-1 w-full space-y-0.5 text-[9.5px] leading-tight text-[#f3efea]">
                 <div className="flex justify-between">
                   <span className="text-[#76716a]">F1 / F2</span>
                   <span>
@@ -117,25 +137,32 @@ export function TelemetryStrip({ mode, frame, cue }: TelemetryStripProps) {
                   </span>
                 </div>
               </div>
-            </div>
+            </button>
 
-            <div className="studio-panel rounded-xl px-2 py-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[9px] font-semibold uppercase tracking-wide text-[#a8a29a]">
-                  {video ? 'Lip Check' : 'Dispersion'}
+            <button
+              type="button"
+              onClick={() => onExplain(video ? 'lip-check' : 'throat-depth')}
+              className={cardBtnCls}
+            >
+              <div className="flex w-full items-center justify-between gap-1">
+                <span className="flex min-w-0 items-center gap-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#a8a29a]">
+                  <span className="truncate">
+                    {video ? 'Lip Rounding' : 'Throat Space'}
+                  </span>
+                  <HelpCircle className="h-2.5 w-2.5 shrink-0 opacity-55" />
                 </span>
-                <span className="font-mono-num text-[11px] font-semibold text-[#f3efea]">
+                <span className="font-mono-num shrink-0 text-[10px] font-semibold text-[#f3efea]">
                   {video
                     ? video.mouthPuckerDelta >= 0.22
-                      ? 'Round'
-                      : 'Open'
+                      ? 'Puckered'
+                      : 'Neutral'
                     : df
                       ? `${Math.round(df)}`
                       : '—'}
                 </span>
               </div>
               {video ? (
-                <div className="mt-1.5">
+                <div className="mt-1.5 w-full">
                   <div className="h-2 overflow-hidden rounded-full bg-white/10">
                     <div
                       className="h-full rounded-full transition-[width] duration-75"
@@ -149,64 +176,79 @@ export function TelemetryStrip({ mode, frame, cue }: TelemetryStripProps) {
                   <p className="mt-1 text-[8px] text-[#76716a]">
                     {video.mouthPuckerDelta >= 0.22
                       ? 'Relax lips'
-                      : 'Neutral lips'}
+                      : 'Lips relaxed'}
                   </p>
                 </div>
               ) : (
                 <p className="font-mono-num mt-1.5 text-[9.5px] leading-tight text-[#a8a29a]">
-                  Df avg {df ? `${Math.round(df)} Hz` : '—'}
+                  Avg {df ? `${Math.round(df)} Hz` : '—'}
                 </p>
               )}
-            </div>
+            </button>
           </>
         )}
 
         {mode === 'projection' && (
           <>
-            <div className="studio-panel rounded-xl px-2 py-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[9px] font-semibold uppercase tracking-wide text-[#a8a29a]">
-                  Loudness
+            <button
+              type="button"
+              onClick={() => onExplain('loudness')}
+              className={cardBtnCls}
+            >
+              <div className="flex w-full items-center justify-between gap-1">
+                <span className="flex min-w-0 items-center gap-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#a8a29a]">
+                  <span className="truncate">Loudness</span>
+                  <HelpCircle className="h-2.5 w-2.5 shrink-0 opacity-55" />
                 </span>
-                <span className="font-mono-num text-[11px] font-semibold text-[#f3efea]">
+                <span className="font-mono-num shrink-0 text-[11px] font-semibold text-[#f3efea]">
                   {voiced ? `${dbRel >= 0 ? '+' : ''}${dbRel.toFixed(1)}` : '—'}
                 </span>
               </div>
-              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10">
+              <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-white/10">
                 <div
                   className="h-full rounded-full bg-[#5ec29a] transition-[width] duration-75"
                   style={{ width: `${voiced ? dbPct : 0}%` }}
                 />
               </div>
-              <p className="mt-1 text-[8px] text-[#76716a]">dB vs base</p>
-            </div>
+              <p className="mt-1 text-[8px] text-[#76716a]">vs normal (dB)</p>
+            </button>
 
-            <div className="studio-panel rounded-xl px-2 py-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[9px] font-semibold uppercase tracking-wide text-[#a8a29a]">
-                  2–4k Ring
+            <button
+              type="button"
+              onClick={() => onExplain('forward-carry')}
+              className={cardBtnCls}
+            >
+              <div className="flex w-full items-center justify-between gap-1">
+                <span className="flex min-w-0 items-center gap-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#a8a29a]">
+                  <span className="truncate">Forward Carry</span>
+                  <HelpCircle className="h-2.5 w-2.5 shrink-0 opacity-55" />
                 </span>
-                <span className="font-mono-num text-[11px] font-semibold text-[#f2b45b]">
+                <span className="font-mono-num shrink-0 text-[11px] font-semibold text-[#f2b45b]">
                   {voiced ? `${Math.round(ringScore)}%` : '—'}
                 </span>
               </div>
-              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10">
+              <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-white/10">
                 <div
                   className="h-full rounded-full bg-[#f2b45b] transition-[width] duration-75"
                   style={{ width: `${voiced ? ringScore : 0}%` }}
                 />
               </div>
               <p className="font-mono-num mt-1 text-[8px] text-[#76716a]">
-                {voiced ? `${ringRatioDb.toFixed(1)} dB` : 'ratio'}
+                {voiced ? `${ringRatioDb.toFixed(1)} dB` : '2–4 kHz ring'}
               </p>
-            </div>
+            </button>
 
-            <div className="studio-panel rounded-xl px-2 py-1.5">
-              <span className="block text-[9px] font-semibold uppercase tracking-wide text-[#a8a29a]">
-                Est. Risk
+            <button
+              type="button"
+              onClick={() => onExplain('tension-risk')}
+              className={cardBtnCls}
+            >
+              <span className="flex items-center gap-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#a8a29a]">
+                <span className="truncate">Tension Risk</span>
+                <HelpCircle className="h-2.5 w-2.5 shrink-0 opacity-55" />
               </span>
               <span
-                className={`mt-1 inline-flex rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
+                className={`mt-1 inline-flex w-fit rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
                   cue.riskLevel === 'elevated'
                     ? 'bg-[#e8715f]/20 text-[#e8715f]'
                     : cue.riskLevel === 'moderate'
@@ -221,20 +263,25 @@ export function TelemetryStrip({ mode, frame, cue }: TelemetryStripProps) {
                     : 'Low'}
               </span>
               <p className="font-mono-num mt-0.5 text-[8px] text-[#76716a]">
-                ΔDf {voiced && frame?.dfDelta !== null ? `${Math.round(dfDelta)}` : '—'}
+                Throat {voiced && frame?.dfDelta !== null ? `${dfDelta > 0 ? '+' : ''}${Math.round(dfDelta)}` : '—'}
               </p>
-            </div>
+            </button>
           </>
         )}
 
         {mode === 'clarity' && (
           <>
-            <div className="studio-panel rounded-xl px-2 py-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[9px] font-semibold uppercase tracking-wide text-[#a8a29a]">
-                  Pitch F0
+            <button
+              type="button"
+              onClick={() => onExplain('pitch')}
+              className={cardBtnCls}
+            >
+              <div className="flex w-full items-center justify-between gap-1">
+                <span className="flex min-w-0 items-center gap-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#a8a29a]">
+                  <span className="truncate">Pitch</span>
+                  <HelpCircle className="h-2.5 w-2.5 shrink-0 opacity-55" />
                 </span>
-                <span className="font-mono-num text-[11px] font-bold text-[#5ec29a]">
+                <span className="font-mono-num shrink-0 text-[11px] font-bold text-[#5ec29a]">
                   {hzToNoteLabel(f0)}
                 </span>
               </div>
@@ -242,20 +289,25 @@ export function TelemetryStrip({ mode, frame, cue }: TelemetryStripProps) {
                 {f0 ? `${Math.round(f0)} Hz` : '—'}
               </p>
               <p className="text-[8px] text-[#76716a]">
-                {frame?.isHighPitch ? '>350 Hz mode' : 'Modal range'}
+                {frame?.isHighPitch ? '>350 Hz clarity' : 'Speaking range'}
               </p>
-            </div>
+            </button>
 
-            <div className="studio-panel rounded-xl px-2 py-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[9px] font-semibold uppercase tracking-wide text-[#a8a29a]">
-                  Clarity
+            <button
+              type="button"
+              onClick={() => onExplain('tone-clarity')}
+              className={cardBtnCls}
+            >
+              <div className="flex w-full items-center justify-between gap-1">
+                <span className="flex min-w-0 items-center gap-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#a8a29a]">
+                  <span className="truncate">Tone Clarity</span>
+                  <HelpCircle className="h-2.5 w-2.5 shrink-0 opacity-55" />
                 </span>
-                <span className="font-mono-num text-[10px] font-semibold text-[#f3efea]">
+                <span className="font-mono-num shrink-0 text-[10px] font-semibold text-[#f3efea]">
                   {voiced ? `${cpps.toFixed(1)}` : '—'}
                 </span>
               </div>
-              <div className="relative mt-1.5 h-2 rounded-full bg-white/10">
+              <div className="relative mt-1.5 h-2 w-full rounded-full bg-white/10">
                 <div className="absolute inset-y-0 left-1/3 right-1/3 bg-[#5ec29a]/25" />
                 <div
                   className="absolute top-1/2 h-3 w-2 -translate-x-1/2 -translate-y-1/2 rounded-sm transition-[left] duration-75"
@@ -270,21 +322,28 @@ export function TelemetryStrip({ mode, frame, cue }: TelemetryStripProps) {
                   }}
                 />
               </div>
-              <div className="font-mono-num mt-1 flex justify-between text-[7.5px] text-[#76716a]">
-                <span>Brth</span>
-                <span>Clr</span>
-                <span>Prsd</span>
+              <div className="mt-1 flex w-full justify-between text-[7.5px] text-[#76716a]">
+                <span>Breathy</span>
+                <span>Clear</span>
+                <span>Pressed</span>
               </div>
               <p className="font-mono-num sr-only">H1-H2 {h1h2.toFixed(1)} dB</p>
-            </div>
+            </button>
 
-            <div className="studio-panel rounded-xl px-2 py-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[9px] font-semibold uppercase tracking-wide text-[#a8a29a]">
-                  {video ? 'Chin Lift' : 'Larynx'}
+            <button
+              type="button"
+              onClick={() => onExplain(video ? 'chin-angle' : 'throat-depth')}
+              className={cardBtnCls}
+            >
+              <div className="flex w-full items-center justify-between gap-1">
+                <span className="flex min-w-0 items-center gap-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#a8a29a]">
+                  <span className="truncate">
+                    {video ? 'Chin Angle' : 'Throat Lift'}
+                  </span>
+                  <HelpCircle className="h-2.5 w-2.5 shrink-0 opacity-55" />
                 </span>
                 <span
-                  className={`font-mono-num text-[11px] font-semibold ${
+                  className={`font-mono-num shrink-0 text-[11px] font-semibold ${
                     (video && video.headPitchDeltaDeg > 8) || dfDelta > 45
                       ? 'text-[#f2b45b]'
                       : 'text-[#5ec29a]'
@@ -298,14 +357,18 @@ export function TelemetryStrip({ mode, frame, cue }: TelemetryStripProps) {
                 </span>
               </div>
               <p className="font-mono-num mt-1 text-[8.5px] text-[#a8a29a]">
-                H1-H2: {voiced ? `${h1h2.toFixed(1)}` : '—'}
+                Tilt: {voiced ? `${h1h2.toFixed(1)} dB` : '—'}
               </p>
               <p className="text-[8px] text-[#76716a]">
-                {video && video.headPitchDeltaDeg > 8
-                  ? 'Level chin'
-                  : 'Steady neck'}
+                {video
+                  ? video.headPitchDeltaDeg > 8
+                    ? 'Level chin'
+                    : 'Head level'
+                  : voiced && dfDelta > 45
+                    ? 'Rising throat'
+                    : 'Steady throat'}
               </p>
-            </div>
+            </button>
           </>
         )}
       </div>

@@ -6,6 +6,7 @@ import { CalibrationModal } from './components/CalibrationModal';
 import { DrillPill } from './components/DrillPill';
 import { DrillSheet } from './components/DrillSheet';
 import { Header } from './components/Header';
+import { HelpPopoverModal } from './components/HelpPopoverModal';
 import { IpaQuadrilateral } from './components/IpaQuadrilateral';
 import { SagittalCutaway } from './components/SagittalCutaway';
 import { TelemetryStrip } from './components/TelemetryStrip';
@@ -15,6 +16,7 @@ import {
   loadCustomDrills,
   saveCustomDrills,
 } from './data/drills';
+import type { HelpTopicId } from './data/glossary';
 import {
   createDefaultProfile,
   loadCalibration,
@@ -80,7 +82,14 @@ export default function App() {
     () => savedCal ?? createDefaultProfile('mid'),
   );
   const [calOpen, setCalOpen] = useState(() => savedCal === null);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [helpTopicId, setHelpTopicId] = useState<HelpTopicId | null>(null);
   const [mode, setMode] = useState<TrainingMode>('deep');
+
+  const explainTopic = useCallback((id: HelpTopicId) => {
+    setHelpTopicId(id);
+    setHelpOpen(true);
+  }, []);
   const [inputMode, setInputMode] = useState<InputMode>('audio');
   const [videoLoading, setVideoLoading] = useState(false);
   const [videoExpanded, setVideoExpanded] = useState(false);
@@ -480,7 +489,7 @@ export default function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || calOpen || drillSheetOpen) {
+      if (tag === 'input' || tag === 'textarea' || calOpen || drillSheetOpen || helpOpen) {
         return;
       }
       if (e.code === 'Space' && !e.repeat) {
@@ -503,6 +512,7 @@ export default function App() {
   }, [
     calOpen,
     drillSheetOpen,
+    helpOpen,
     handleScrub,
     handleTogglePlay,
     scrubTimeSec,
@@ -641,6 +651,10 @@ export default function App() {
         onToggleMonitor={handleToggleMonitor}
         isDefaultCalibration={profile.isDefaultPreset}
         onOpenCalibration={() => setCalOpen(true)}
+        onOpenHelp={() => {
+          setHelpTopicId(null);
+          setHelpOpen(true);
+        }}
       />
 
       {errorBanner && (
@@ -680,12 +694,13 @@ export default function App() {
             ghostPoints={ghostTake?.summary.voicedPoints ?? []}
             showGhost={showGhost && Boolean(ghostTake)}
             targetVowels={activeDrill?.targetVowels ?? []}
+            onExplain={explainTopic}
           />
         </div>
 
         <div className="relative min-h-0">
           {!((inputMode === 'video' || Boolean(selectedTake && !isRecording && replaySnapshotUrl)) && videoExpanded) && (
-            <SagittalCutaway frame={displayFrame} />
+            <SagittalCutaway frame={displayFrame} onExplain={explainTopic} />
           )}
 
           {(inputMode === 'video' || Boolean(selectedTake && !isRecording && replaySnapshotUrl)) && (
@@ -703,13 +718,19 @@ export default function App() {
                 isReplaying={Boolean(selectedTake && !isRecording)}
                 expanded={videoExpanded}
                 onToggleExpand={() => setVideoExpanded((v) => !v)}
+                onExplain={explainTopic}
               />
             </div>
           )}
         </div>
       </div>
 
-      <TelemetryStrip mode={mode} frame={displayFrame} cue={coachingCue} />
+      <TelemetryStrip
+        mode={mode}
+        frame={displayFrame}
+        cue={coachingCue}
+        onExplain={explainTopic}
+      />
 
       <BottomDock
         isRecording={isRecording}
@@ -740,6 +761,7 @@ export default function App() {
         onTogglePinGhost={(id) =>
           setPinnedGhostId((prev) => (prev === id ? null : id))
         }
+        onExplain={explainTopic}
       />
 
       <DrillSheet
@@ -769,6 +791,13 @@ export default function App() {
         onComplete={handleCalibrationComplete}
         onSkipWithPreset={handleSkipWithPreset}
         onClose={() => setCalOpen(false)}
+      />
+
+      <HelpPopoverModal
+        open={helpOpen}
+        topicId={helpTopicId}
+        onSelectTopic={setHelpTopicId}
+        onClose={() => setHelpOpen(false)}
       />
     </main>
   );

@@ -1,4 +1,6 @@
+import { HelpCircle } from 'lucide-react';
 import { IPA_VOWELS } from '../audio/vowelMap';
+import type { HelpTopicId } from '../data/glossary';
 import {
   clamp,
   safeNum,
@@ -14,6 +16,7 @@ interface IpaQuadrilateralProps {
   ghostPoints: VoicedPoint[];
   showGhost: boolean;
   targetVowels: IpaVowelId[];
+  onExplain: (topic: HelpTopicId) => void;
 }
 
 const VB_W = 360;
@@ -46,6 +49,7 @@ export function IpaQuadrilateral({
   ghostPoints,
   showGhost,
   targetVowels,
+  onExplain,
 }: IpaQuadrilateralProps) {
   const highPitchLocked = Boolean(currentFrame?.isHighPitch);
   const hasLiveDot =
@@ -82,9 +86,14 @@ export function IpaQuadrilateral({
   return (
     <div className="studio-panel relative flex h-full w-full flex-col overflow-hidden rounded-2xl p-1.5">
       <div className="flex items-center justify-between px-1.5 pt-0.5">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#a8a29a]">
-          IPA Placement
-        </span>
+        <button
+          type="button"
+          onClick={() => onExplain('ipa-map')}
+          className="flex items-center gap-1 rounded-md text-[10px] font-semibold uppercase tracking-wider text-[#a8a29a] transition-colors hover:text-[#f3efea]"
+        >
+          <span>Vowel Map</span>
+          <HelpCircle className="h-2.5 w-2.5 opacity-60" />
+        </button>
         <span className="font-mono-num text-[10px] text-[#a8a29a]">
           {hasLiveDot && currentFrame?.nearestVowel
             ? `/${currentFrame.nearestVowel}/`
@@ -365,7 +374,7 @@ export function IpaQuadrilateral({
           </text>
           <circle cx="38" cy="-3" r="3" fill="#f2b45b" />
           <text x="44" y="0" fill="#76716a" fontSize="8.5">
-            R-color
+            R-shape
           </text>
           {showGhost && (
             <>

@@ -8,6 +8,7 @@ import {
   RotateCcw,
   Square,
 } from 'lucide-react';
+import type { HelpTopicId } from '../data/glossary';
 import { clamp, type TakeRecord } from '../types/vocal';
 
 interface BottomDockProps {
@@ -28,6 +29,17 @@ interface BottomDockProps {
   onScrub: (sec: number) => void;
   onToggleGhost: () => void;
   onTogglePinGhost: (id: string) => void;
+  onExplain: (topic: HelpTopicId) => void;
+}
+
+function topicForFlag(flag: string): HelpTopicId {
+  const f = flag.toLowerCase();
+  if (f.includes('tension')) return 'tension-risk';
+  if (f.includes('chin')) return 'chin-angle';
+  if (f.includes('lip')) return 'lip-check';
+  if (f.includes('pitch')) return 'pitch';
+  if (f.includes('distance')) return 'lip-check';
+  return 'tone-clarity';
 }
 
 export function BottomDock({
@@ -48,6 +60,7 @@ export function BottomDock({
   onScrub,
   onToggleGhost,
   onTogglePinGhost,
+  onExplain,
 }: BottomDockProps) {
   const pressStartRef = useRef<number | null>(null);
   const startedOnDownRef = useRef(false);
@@ -95,35 +108,59 @@ export function BottomDock({
 
     return (
       <footer className="studio-panel shrink-0 space-y-1.5 rounded-2xl px-2.5 py-2">
-        {/* Pattern Summary compact chips */}
+        {/* Pattern Summary compact chips (tappable to explain) */}
         <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto text-[10px]">
           <span className="shrink-0 rounded-md bg-white/8 px-1.5 py-0.5 font-semibold text-[#f3efea]">
             Take #{selectedTake.index}
           </span>
           {sum.dominantVowel && (
-            <span className="shrink-0 rounded-md bg-[#5ec29a]/15 px-1.5 py-0.5 font-semibold text-[#5ec29a]">
+            <button
+              type="button"
+              onClick={() => onExplain('ipa-map')}
+              className="shrink-0 rounded-md bg-[#5ec29a]/15 px-1.5 py-0.5 font-semibold text-[#5ec29a] hover:bg-[#5ec29a]/25"
+            >
               /{sum.dominantVowel}/
-            </span>
+            </button>
           )}
           {sum.avgDfDelta !== null && (
-            <span className="font-mono-num shrink-0 rounded-md bg-white/5 px-1.5 py-0.5 text-[#d6d0c7]">
-              ΔDf {sum.avgDfDelta > 0 ? '+' : ''}
-              {Math.round(sum.avgDfDelta)} Hz
-            </span>
+            <button
+              type="button"
+              onClick={() => onExplain('throat-depth')}
+              className={`font-mono-num shrink-0 rounded-md px-1.5 py-0.5 hover:brightness-110 ${
+                sum.avgDfDelta <= -18
+                  ? 'bg-[#5ec29a]/15 text-[#5ec29a]'
+                  : sum.avgDfDelta >= 38
+                    ? 'bg-[#e8715f]/15 text-[#e8715f]'
+                    : 'bg-white/5 text-[#d6d0c7]'
+              }`}
+            >
+              Throat {sum.avgDfDelta > 0 ? '+' : ''}
+              {Math.round(sum.avgDfDelta)}
+            </button>
           )}
-          <span className="font-mono-num shrink-0 rounded-md bg-white/5 px-1.5 py-0.5 text-[#d6d0c7]">
-            Ring {Math.round(sum.avgRingScore)}%
-          </span>
-          <span className="shrink-0 rounded-md bg-white/5 px-1.5 py-0.5 capitalize text-[#d6d0c7]">
+          <button
+            type="button"
+            onClick={() => onExplain('forward-carry')}
+            className="font-mono-num shrink-0 rounded-md bg-white/5 px-1.5 py-0.5 text-[#d6d0c7] hover:bg-white/10"
+          >
+            Carry {Math.round(sum.avgRingScore)}%
+          </button>
+          <button
+            type="button"
+            onClick={() => onExplain('tone-clarity')}
+            className="shrink-0 rounded-md bg-white/5 px-1.5 py-0.5 capitalize text-[#d6d0c7] hover:bg-white/10"
+          >
             {sum.clarityZone}
-          </span>
+          </button>
           {sum.flags.map((flag) => (
-            <span
+            <button
               key={flag}
-              className="shrink-0 rounded-md bg-[#f2b45b]/15 px-1.5 py-0.5 font-medium text-[#f2b45b]"
+              type="button"
+              onClick={() => onExplain(topicForFlag(flag))}
+              className="shrink-0 rounded-md bg-[#f2b45b]/15 px-1.5 py-0.5 font-medium text-[#f2b45b] hover:bg-[#f2b45b]/25"
             >
               {flag}
-            </span>
+            </button>
           ))}
         </div>
 

@@ -55,7 +55,7 @@ export const BUILT_IN_DRILLS: readonly DrillCard[] = [
     category: 'phrase',
     title: 'Warm Grounded Line',
     prompt: 'Slow, warm, grounded down low.',
-    hint: 'Aim vowel cluster toward central-back with ΔDf below baseline.',
+    hint: 'Aim vowel cluster toward central-back with Throat Depth below baseline.',
     targetVowels: ['ɑ', 'ɔ', 'ə'],
   },
   {

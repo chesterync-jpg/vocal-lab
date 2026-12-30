@@ -1,6 +1,7 @@
 import {
   Camera,
   CameraOff,
+  HelpCircle,
   Loader2,
   Mic,
   MicOff,
@@ -19,6 +20,7 @@ interface HeaderProps {
   onToggleMonitor: () => void;
   isDefaultCalibration: boolean;
   onOpenCalibration: () => void;
+  onOpenHelp: () => void;
 }
 
 const MODE_TABS: Array<{ id: TrainingMode; label: string; full: string }> = [
@@ -38,6 +40,7 @@ export function Header({
   onToggleMonitor,
   isDefaultCalibration,
   onOpenCalibration,
+  onOpenHelp,
 }: HeaderProps) {
   return (
     <header className="flex h-11 shrink-0 items-center justify-between gap-1.5">
@@ -139,6 +142,16 @@ export function Header({
               aria-hidden="true"
             />
           )}
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenHelp}
+          title="Vocal Guide & abbreviations"
+          aria-label="Open vocal guide"
+          className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1d2024] text-[#a8a29a] ring-1 ring-white/10 transition-colors hover:text-[#f3efea]"
+        >
+          <HelpCircle className="h-3.5 w-3.5" />
         </button>
       </div>
     </header>

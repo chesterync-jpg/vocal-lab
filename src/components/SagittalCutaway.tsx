@@ -1,10 +1,13 @@
+import { HelpCircle } from 'lucide-react';
+import type { HelpTopicId } from '../data/glossary';
 import { clamp, safeNum, type FrameMetrics } from '../types/vocal';
 
 interface SagittalCutawayProps {
   frame: FrameMetrics | null;
+  onExplain: (topic: HelpTopicId) => void;
 }
 
-export function SagittalCutaway({ frame }: SagittalCutawayProps) {
+export function SagittalCutaway({ frame, onExplain }: SagittalCutawayProps) {
   const active = Boolean(frame?.isVoiced);
   const ipaX = active && frame?.ipaX != null ? clamp(safeNum(frame?.ipaX, 0.52), 0.08, 0.92) : 0.52;
   const ipaY = active && frame?.ipaY != null ? clamp(safeNum(frame?.ipaY, 0.5), 0.08, 0.92) : 0.5;
@@ -47,18 +50,25 @@ export function SagittalCutaway({ frame }: SagittalCutawayProps) {
 
   return (
     <div className="studio-panel relative flex h-full w-full flex-col overflow-hidden rounded-2xl p-1.5">
-      <div className="flex items-center justify-between px-1.5 pt-0.5">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#a8a29a]">
-          Vocal Tract
-        </span>
-        <span
-          className="font-mono-num text-[10px]"
+      <div className="flex items-center justify-between gap-1 px-1.5 pt-0.5">
+        <button
+          type="button"
+          onClick={() => onExplain('vocal-tract')}
+          className="flex min-w-0 items-center gap-1 rounded-md text-left text-[10px] font-semibold uppercase tracking-wider text-[#a8a29a] transition-colors hover:text-[#f3efea]"
+        >
+          <span className="truncate">Mouth &amp; Throat</span>
+          <HelpCircle className="h-2.5 w-2.5 shrink-0 opacity-60" />
+        </button>
+        <button
+          type="button"
+          onClick={() => onExplain('throat-depth')}
+          className="font-mono-num shrink-0 text-[10px]"
           style={{ color: larynxColor }}
         >
           {active && frame?.dfDelta !== null
-            ? `${dfDelta > 0 ? '+' : ''}${Math.round(dfDelta)} Hz`
-            : 'ΔDf —'}
-        </span>
+            ? `${dfDelta > 0 ? '+' : ''}${Math.round(dfDelta)}`
+            : 'Base'}
+        </button>
       </div>
 
       <svg
@@ -116,13 +126,13 @@ export function SagittalCutaway({ frame }: SagittalCutawayProps) {
           fill="url(#sagittal-mask-glow)"
         />
         <text
-          x="36"
+          x="32"
           y="78"
           fill={ringRatio > 0.45 ? '#f2b45b' : '#76716a'}
           fontSize="9"
           fontWeight="600"
         >
-          RING
+          CARRY
         </text>
 
         {/* Dynamic tongue arch curve */}
@@ -184,8 +194,8 @@ export function SagittalCutaway({ frame }: SagittalCutawayProps) {
           <circle cx="126" cy="0" r="3" fill={larynxColor} />
         </g>
 
-        <text x="104" y="252" fill="#76716a" fontSize="8.5" fontWeight="600">
-          LARYNX (AUDIO ΔDf)
+        <text x="95" y="252" fill="#76716a" fontSize="8.5" fontWeight="600">
+          VOICE BOX (DEPTH)
         </text>
       </svg>
     </div>
